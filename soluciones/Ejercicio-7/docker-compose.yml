@@ -1,0 +1,33 @@
+services:
+  apache1: # Define el primer servicio Apache
+    image: httpd # Usa la imagen oficial de Apache
+    container_name: apache1 # Nombre del contenedor para facilitar su identificación
+    networks:
+      - balanceador-network # Conecta este contenedor a la red 'balanceador-network'
+    volumes:
+      - ./apache1/html:/usr/local/apache2/htdocs # Mapea la carpeta local apache1/html al directorio de documentos de Apache
+
+  apache2: # Define el segundo servicio Apache
+    image: httpd # Usa la imagen oficial de Apache
+    container_name: apache2 # Nombre del contenedor para facilitar su identificación
+    networks:
+      - balanceador-network # Conecta este contenedor a la red 'balanceador-network'
+    volumes:
+      - ./apache2/html:/usr/local/apache2/htdocs # Mapea la carpeta local apache2/html al directorio de documentos de Apache
+
+  nginx: # Define el servicio de Nginx (balanceador de carga)
+    image: nginx # Usa la imagen oficial de Nginx
+    container_name: nginx # Nombre del contenedor para facilitar su identificación
+    depends_on: # Especifica que este servicio depende de los contenedores apache1 y apache2
+      - apache1
+      - apache2
+    networks:
+      - balanceador-network # Conecta este contenedor a la red 'balanceador-network'
+    ports:
+      - "8080:80" # Expone el puerto 80 del contenedor en el puerto 8080 del host
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro # Mapea el archivo local nginx.conf al archivo de configuración de Nginx (modo solo lectura)
+
+networks:
+  balanceador-network: # Define la red utilizada para conectar los servicios
+    external: true # Indica que la red ya está creada y disponible en el sistema

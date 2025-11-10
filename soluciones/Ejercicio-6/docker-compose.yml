@@ -1,0 +1,25 @@
+version: '3.8'
+services:
+  apache:
+    image: httpd:latest # Uso de imagen oficial de Apache server
+    container_name: apache-server # Nombre del contenedor
+    networks: # Redes a las que pertenece el contenedor
+      - proxyinverso-network # Red definida en docker-compose.yml
+    ports: # Puertos expuestos en el contenedor
+      - "8080:80" # Mapear el puerto 80 del contenedor a puerto 8080 del host
+    volumes:
+      - ./apache/html:/usr/local/apache2/htdocs/ # Mapear el directorio html del contenedor con el directorio html del host
+
+  nginx:
+    image: nginx:latest # Uso de la imagen oficial de Nginx
+    container_name: nginx-proxy # Nombre del contenedor
+    networks: # Redes a las que pertenece el contenedor
+      - proxyinverso-network # Red definida en docker-compose.yml
+    ports: # Puertos expuestos en el contenedor
+      - "8081:80" # Mapear el puerto 80 del contenedor a puerto 8081 del host
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro # Mapear el archivo de configuración de Nginx con el archivo del host
+
+networks:
+  proxyinverso-network:
+    external: true # Indicar que la red ya existe en el sistema
